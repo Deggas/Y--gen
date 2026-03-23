@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUGEN — San Pedro Garza García</title>
+<meta name="description" content="Una experiencia que no puedes explicar, pero que nunca olvidas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold:    #C9A84C;
+    --gold-l:  #E8C97A;
+    --black:   #0A0A0A;
+    --deep:    #111111;
+    --cream:   #F5F0E8;
+    --muted:   #888888;
+    --border:  #2A2A2A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── Gold top bar ── */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    z-index: 100;
+    transform-origin: left;
+    animation: bar-reveal 1.8s cubic-bezier(0.16,1,0.3,1) forwards;
+    transform: scaleX(0);
+  }
+  @keyframes bar-reveal { to { transform: scaleX(1); } }
+
+  /* ── Gold bottom bar ── */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    z-index: 100;
+    opacity: 0;
+    animation: fade-in 0.6s ease 1.6s forwards;
+  }
+
+  /* ── Main layout ── */
+  main {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 2rem;
+  }
+
+  /* ── Vertical deco lines ── */
+  .deco-left, .deco-right {
+    position: fixed;
+    top: 2px; bottom: 2px;
+    width: 1px;
+    background: var(--border);
+    z-index: 50;
+    opacity: 0;
+    animation: fade-in 0.8s ease 1.2s forwards;
+  }
+  .deco-left  { left: clamp(1.5rem, 4vw, 4rem); }
+  .deco-right { right: clamp(1.5rem, 4vw, 4rem); }
+
+  /* ── Kanji ── */
+  .kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-bottom: 2.4rem;
+    opacity: 0;
+    animation: rise 1.2s cubic-bezier(0.16,1,0.3,1) 0.4s forwards;
+  }
+
+  /* ── Brand name ── */
+  h1 {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(4rem, 14vw, 11rem);
+    letter-spacing: 0.18em;
+    color: #fff;
+    line-height: 1;
+    text-align: center;
+    opacity: 0;
+    animation: rise 1.4s cubic-bezier(0.16,1,0.3,1) 0.55s forwards;
+    position: relative;
+  }
+
+  /* ── Gold rule ── */
+  .gold-rule {
+    width: clamp(80px, 20vw, 180px);
+    height: 1px;
+    background: var(--gold);
+    margin: 2.4rem auto;
+    opacity: 0;
+    animation: fade-in 0.8s ease 1.0s forwards;
+  }
+
+  /* ── Tagline ── */
+  .tagline {
+    font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1rem, 2.8vw, 1.5rem);
+    color: var(--cream);
+    text-align: center;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    max-width: 540px;
+    opacity: 0;
+    animation: rise 1.2s cubic-bezier(0.16,1,0.3,1) 1.1s forwards;
+  }
+
+  /* ── Location ── */
+  .location {
+    font-size: clamp(0.6rem, 1.2vw, 0.72rem);
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-style: normal;
+    margin-top: 1rem;
+    opacity: 0;
+    animation: fade-in 0.8s ease 1.4s forwards;
+  }
+
+  /* ── Form section ── */
+  .form-section {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    width: 100%;
+    max-width: 440px;
+    opacity: 0;
+    animation: rise 1.2s cubic-bezier(0.16,1,0.3,1) 1.5s forwards;
+  }
+
+  .form-label {
+    display: block;
+    font-size: clamp(0.55rem, 1.1vw, 0.68rem);
+    letter-spacing: 0.28em;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 1.4rem;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-style: normal;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    transition: border-color 0.4s ease;
+    background: transparent;
+  }
+  .input-row:focus-within {
+    border-color: var(--gold);
+  }
+
+  input[type="email"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 1.1rem 1.4rem;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1rem;
+    color: var(--cream);
+    letter-spacing: 0.04em;
+    caret-color: var(--gold);
+  }
+  input[type="email"]::placeholder { color: var(--border); }
+
+  button[type="submit"] {
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border);
+    padding: 1.1rem 1.6rem;
+    cursor: pointer;
+    color: var(--gold);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: background 0.3s ease, color 0.3s ease;
+    white-space: nowrap;
+  }
+  button[type="submit"]:hover {
+    background: var(--gold);
+    color: var(--black);
+    border-left-color: var(--gold);
+  }
+
+  /* ── Success state ── */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 1.2rem;
+    border: 1px solid var(--gold);
+    border-left: 3px solid var(--gold);
+  }
+  .success-msg p {
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    color: var(--cream);
+    letter-spacing: 0.04em;
+    line-height: 1.7;
+    font-style: italic;
+  }
+  .success-msg span {
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-top: 0.6rem;
+    font-style: normal;
+    text-transform: uppercase;
+  }
+
+  /* ── Privacy note ── */
+  .privacy {
+    margin-top: 1.2rem;
+    text-align: center;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--border);
+    font-style: normal;
+  }
+
+  /* ── Counter ── */
+  .counter {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+    opacity: 0;
+    animation: fade-in 0.8s ease 2.2s forwards;
+    text-align: center;
+  }
+  .counter-num {
+    display: block;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+  .counter-lbl {
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    font-style: normal;
+  }
+
+  /* ── Footer ── */
+  footer {
+    position: fixed;
+    bottom: 1.2rem;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    color: var(--border);
+    text-transform: uppercase;
+    z-index: 50;
+    opacity: 0;
+    animation: fade-in 0.8s ease 2.0s forwards;
+    font-style: normal;
+  }
+
+  /* ── Keyframes ── */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ── Cursor dot ── */
+  .cursor-dot {
+    position: fixed;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, opacity 0.3s ease;
+    opacity: 0;
+  }
+
+  /* ── Scroll hint ── */
+  .scroll-hint {
+    position: fixed;
+    bottom: 3.2rem;
+    right: clamp(1.5rem, 4vw, 4rem);
+    writing-mode: vertical-rl;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--border);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fade-in 0.8s ease 2.5s forwards;
+    font-style: normal;
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 640px) {
+    .deco-left, .deco-right { display: none; }
+    .input-row { flex-direction: column; }
+    button[type="submit"] {
+      border-left: none;
+      border-top: 1px solid var(--border);
+      padding: 1rem;
+    }
+    .input-row:focus-within button[type="submit"] {
+      border-top-color: var(--gold);
+    }
+  }
+
+  /* ── Hover on h1 — letter shimmer ── */
+  h1 .letter {
+    display: inline-block;
+    transition: color 0.3s ease;
+  }
+  h1:hover .letter { color: var(--gold-l); }
+  h1 .letter:hover { color: #fff; transition-delay: 0s; }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+<div class="bottom-bar"></div>
+<div class="deco-left"></div>
+<div class="deco-right"></div>
+<div class="cursor-dot" id="cursor"></div>
+
+<main>
+
+  <p class="kanji">幽玄</p>
+
+  <h1 id="brand-name" aria-label="YUGEN"></h1>
+
+  <div class="gold-rule"></div>
+
+  <p class="tagline">Una experiencia que no puedes explicar,<br>pero que nunca olvidas.</p>
+
+  <p class="location">San Pedro Garza García &nbsp;·&nbsp; México</p>
+
+  <div class="form-section">
+    <label class="form-label" for="email-input">LISTA DE ESPERA — ACCESO ANTICIPADO</label>
+
+    <div id="form-wrapper">
+      <div class="input-row">
+        <input
+          type="email"
+          id="email-input"
+          placeholder="tu@email.com"
+          autocomplete="email"
+          required
+        />
+        <button type="submit" id="submit-btn" onclick="handleSubmit()">
+          Registrar
+        </button>
+      </div>
+      <p class="privacy">Sin publicidad &nbsp;·&nbsp; Solo notificacion cuando abramos</p>
+    </div>
+
+    <div class="success-msg" id="success-msg">
+      <p>Tu lugar en la lista esta confirmado.<br>Te contactaremos cuando sea el momento.</p>
+      <span>YUGEN — San Pedro Garza García</span>
+    </div>
+  </div>
+
+  <div class="counter">
+    <span class="counter-num" id="counter-num">—</span>
+    <span class="counter-lbl">Personas en espera</span>
+  </div>
+
+</main>
+
+<div class="scroll-hint">Apertura&nbsp;2026</div>
+
+<footer>
+  Alfaro Holdings, S.A.P.I. de C.V. &nbsp;·&nbsp; Confidencial
+</footer>
+
+<script>
+  // ── Letter split for h1 ──────────────────────────────────────────────────
+  const brand = document.getElementById('brand-name');
+  'YUGEN'.split('').forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'letter';
+    span.textContent = ch;
+    span.style.animationDelay = `${0.55 + i * 0.06}s`;
+    brand.appendChild(span);
+    if (i < 4) {
+      const space = document.createElement('span');
+      space.className = 'letter';
+      space.textContent = '\u2009'; // thin space
+      brand.appendChild(space);
+    }
+  });
+
+  // ── Custom cursor ────────────────────────────────────────────────────────
+  const cursor = document.getElementById('cursor');
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top  = mouseY + 'px';
+    cursor.style.opacity = '1';
+  });
+  document.addEventListener('mouseleave', () => cursor.style.opacity = '0');
+
+  // ── Counter animation ────────────────────────────────────────────────────
+  // Simulates a waitlist count — replace with real backend count
+  const TARGET = 147;
+  const counterEl = document.getElementById('counter-num');
+  let started = false;
+
+  function animateCounter() {
+    if (started) return;
+    started = true;
+    let current = 0;
+    const step = () => {
+      current = Math.min(current + Math.ceil((TARGET - current) / 8), TARGET);
+      counterEl.textContent = current;
+      if (current < TARGET) requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), 2400);
+  }
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) animateCounter();
+  }, { threshold: 0.1 });
+  obs.observe(counterEl);
+
+  // ── Form submit ──────────────────────────────────────────────────────────
+  function handleSubmit() {
+    const email = document.getElementById('email-input').value.trim();
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!re.test(email)) {
+      document.getElementById('email-input').style.color = '#C9A84C';
+      setTimeout(() => document.getElementById('email-input').style.color = '', 600);
+      return;
+    }
+
+    // Here you'd POST to your backend / Airtable / Notion / etc.
+    // fetch('/api/waitlist', { method:'POST', body: JSON.stringify({email}), ... })
+
+    document.getElementById('form-wrapper').style.display = 'none';
+    const msg = document.getElementById('success-msg');
+    msg.style.display = 'block';
+    msg.style.animation = 'rise 0.8s cubic-bezier(0.16,1,0.3,1) forwards';
+
+    // Bump counter
+    const n = parseInt(counterEl.textContent) || TARGET;
+    counterEl.textContent = n + 1;
+  }
+
+  document.getElementById('email-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+
+  // ── Subtle parallax on mouse ─────────────────────────────────────────────
+  document.addEventListener('mousemove', (e) => {
+    const xPct = (e.clientX / window.innerWidth  - 0.5) * 2;
+    const yPct = (e.clientY / window.innerHeight - 0.5) * 2;
+    brand.style.transform = `translate(${xPct * 4}px, ${yPct * 2}px)`;
+  });
+</script>
+</body>
+</html>
